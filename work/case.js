@@ -19,7 +19,7 @@
   window.addEventListener('load', sweep);
   window.addEventListener('hashchange', sweep);
 
-  var ghost = document.querySelector('.cs-hero__ghost');
+  var ghost = document.querySelector('.sl-hero__ghost');
   var ticking = false;
   if (ghost) {
     window.addEventListener('scroll', function () {

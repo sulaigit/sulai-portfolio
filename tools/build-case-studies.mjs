@@ -1,103 +1,128 @@
 // Builds work/<slug>.html for each case study from case-studies.data.mjs.
+// Every section follows the matching slide template from the Figma case-study decks.
 // Run from the portfolio folder: node tools/build-case-studies.mjs
 import { writeFileSync, existsSync } from 'node:fs';
 import { studies } from './case-studies.data.mjs';
 
 const RESUME = 'https://drive.google.com/file/d/1IwrvoKUhDebpsXB_zd5gsQEDugfsu11B/view?usp=sharing';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// *word* -> red accent, **word** -> bold
-const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<span class="red">$1</span>');
+// *word* -> red, **word** -> bold, newline -> <br>
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<span class="red">$1</span>').replace(/\n/g, '<br>');
 const plain = (s) => esc(s.replace(/\*/g, ''));
 const pad = (n) => String(n).padStart(2, '0');
+// Figures as on the slides: units set small ("84.4 %", "+3.6 PP").
+const fig = (k) => esc(k).replace(/\s?%/g, '<small>%</small>').replace(/\s?pp\b/g, '<small>PP</small>');
 const STAR = '<img class="star" src="../assets/star.svg" alt="" aria-hidden="true">';
 
-// Splits a title into words, giving each word its own *accent* so groups can be split safely.
-const words = (title) => title.replace(/\*([^*]+)\*/g, (m, g) => g.split(" ").map((w) => "*" + w + "*").join(" ")).split(" ");
-// The star sits glued to the last word so it never wraps onto a line of its own.
-function heading(tag, title, cls) {
-  const w = words(title); const last = w.pop();
-  return `<${tag} class="${cls}">${w.map(md).join(" ")} <span class="nw">${md(last)}${STAR}</span></${tag}>`;
+// Splits a title into words, giving each word its own *accent* so the last word can be held with the star.
+const words = (t) => t.replace(/\*([^*]+)\*/g, (m, g) => g.split(' ').map((w) => '*' + w + '*').join(' ')).split(' ');
+function title(tag, t, cls) {
+  const w = words(t); const last = w.pop();
+  return `<${tag} class="${cls}">${w.map(md).join(' ')} <span class="nw">${md(last)}${STAR}</span></${tag}>`;
 }
+const label = (b) => (b.label ? `<p class="sl-label${b.red ? ' is-red' : ''}">${esc(b.label)}</p>` : '');
+const arrow = '<span class="sl-arrow" aria-hidden="true"></span>';
 
 function block(b) {
-  if (b.p) return `<p class="cs-p" data-reveal>${md(b.p)}</p>`;
-  const label = b.label ? `<p class="cs-label">${esc(b.label)}</p>` : '';
-  if (b.list) {
-    return `<div class="cs-block" data-reveal>${label}<ol class="cs-list${b.compact ? ' cs-list--compact' : ''}">${b.list
-      .map((t, i) => `<li><span class="cs-list__n">${pad(i + 1)}</span><span>${md(t)}</span></li>`).join('')}</ol></div>`;
+  if (b.p) return `<p class="sl-p" data-reveal>${md(b.p)}</p>`;
+  if (b.bullets) {
+    return `<div data-reveal>${label(b)}<ul class="sl-bullets" style="--cols:${b.cols || 3}">${b.bullets.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div>`;
   }
-  if (b.tags) {
-    return `<div class="cs-block" data-reveal>${label}<ul class="cs-tags">${b.tags.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  if (b.boxes) {
+    return `<ol class="sl-boxes">${b.boxes.map((t, i) => `<li data-reveal style="--i:${i}"><span class="sl-num is-red">${pad(i + 1)}</span><p>${md(t)}</p></li>`).join('')}</ol>`;
   }
-  if (b.chain) {
-    return `<div class="cs-block" data-reveal>${label}<ol class="cs-chain">${b.chain
-      .map((t) => `<li>${md(t)}</li>`).join('<li class="cs-chain__arrow" aria-hidden="true"></li>')}</ol></div>`;
+  if (b.cells) {
+    return `<div data-reveal>${label(b)}<ol class="sl-cells${b.boxed ? ' is-boxed' : ''}" style="--cols:${b.cols || 3}">${b.cells
+      .map((t, i) => `<li><span class="sl-num">${pad(i + 1)}</span><p>${md(t)}</p></li>`).join('')}</ol></div>`;
   }
-  if (b.quote) {
-    return `<figure class="cs-block cs-quote" data-reveal>${label}<blockquote>${md(b.quote)}</blockquote></figure>`;
+  if (b.steps) {
+    return `<div data-reveal>${label(b)}<ol class="sl-steps">${b.steps.map((t) => `<li>${md(t)}</li>`).join(`<li class="sl-steps__arrow">${arrow}</li>`)}</ol></div>`;
   }
-  if (b.stats) {
-    return `<div class="cs-stats" data-reveal>${b.stats
-      .map(([k, t]) => `<div class="cs-stat"><p class="cs-stat__k">${esc(k)}</p><p class="cs-stat__t">${md(t)}</p></div>`).join('')}</div>`;
+  if (b.bar) {
+    return `<div data-reveal>${label(b)}<ol class="sl-bar${b.outline ? ' is-outline' : ''}">${b.bar.map((t) => `<li>${md(t)}</li>`).join(`<li class="sl-bar__arrow">${arrow}</li>`)}</ol></div>`;
   }
-  if (b.cols) {
-    return `<div class="cs-cols" data-reveal>${b.cols
-      .map((c) => `<div><p class="cs-label">${esc(c.h)}</p><ul class="cs-bullets">${c.items.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if (b.callout) {
+    return `<div data-reveal>${label(b)}<figure class="sl-callout${b.plain ? ' is-plain' : ''}">${b.chip ? `<span class="sl-chip">${esc(b.chip)}</span>` : ''}<blockquote>${md(b.callout)}</blockquote>${b.sub ? `<p class="sl-callout__sub">${md(b.sub)}</p>` : ''}</figure></div>`;
+  }
+  if (b.results) {
+    return `<div data-reveal>${label(b)}<div class="sl-results">${b.results.map(([k, t]) => `<div><p class="sl-fig">${fig(k)}</p><p>${md(t)}</p></div>`).join('')}</div></div>`;
+  }
+  if (b.tested) {
+    return `<div class="sl-tested" data-reveal>${b.tested.map((c) => `<div><h3 class="sl-tested__h">${esc(c.h)}</h3><ul class="sl-dash">${c.items.map((t) => `<li>${md(t)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   }
   if (b.compare) {
-    return `<div class="cs-compare" data-reveal>${b.compare
-      .map((c, i) => `<div class="cs-compare__side${i ? ' is-to' : ''}"><p class="cs-label">${esc(c.h)}</p><p class="cs-compare__body">${c.steps.map(md).join(' <span class="cs-compare__arrow">\u2192</span> ')}</p></div>`)
-      .join('<div class="cs-compare__mid" aria-hidden="true"></div>')}</div>`;
+    const mid = b.word ? `<span class="sl-compare__word">${esc(b.word)}</span>` : arrow;
+    return `<div data-reveal>${label(b)}<div class="sl-compare${b.word ? ' is-named' : ''}">${b.compare
+      .map((c) => `<div class="sl-compare__box"><p class="sl-compare__h">${esc(c.h)}</p><p class="sl-compare__t">${md(c.t)}</p></div>`).join(`<div class="sl-compare__mid">${mid}</div>`)}</div></div>`;
   }
   if (b.cards) {
-    return `<div class="cs-cards${b.tight ? ' cs-cards--tight' : ''}">${b.cards
-      .map((c, i) => `<article class="cs-card" data-reveal style="--i:${i}"><span class="cs-card__n">${pad(i + 1)}</span><h3 class="cs-card__t">${md(c.t)}</h3>${c.b.map((t) => `<p>${md(t)}</p>`).join('')}</article>`).join('')}</div>`;
+    return `<div class="sl-cards${b.stack ? ' is-stack' : ''}${b.red ? ' is-red' : ''}">${b.cards.map((c, i) => {
+      const body = b.dash || (b.stack && !b.red) || c.b.length > 2
+        ? `<ul class="sl-dash">${c.b.map((t) => `<li>${md(t)}</li>`).join('')}</ul>`
+        : c.b.map((t) => `<p>${md(t)}</p>`).join('');
+      return `<article class="sl-card" data-reveal style="--i:${i}">${b.tags ? `<p class="sl-card__tag">Decision ${i + 1}</p>` : ''}<span class="sl-card__n">${pad(i + 1)}</span><h3 class="sl-card__t">${md(c.t)}</h3>${body}${c.end ? `<p class="sl-card__end">${md(c.end)}</p>` : ''}</article>`;
+    }).join('')}</div>`;
   }
   throw new Error('Unknown block ' + JSON.stringify(b));
 }
 
-function section(s, i) {
+function head(eyebrow, t, opts = {}) {
+  return `<header class="sl-head" data-reveal>
+      <p class="sl-eyebrow">${esc(eyebrow)}</p>
+      ${title('h2', t, 'sl-title' + (opts.big ? ' is-big' : ''))}
+    </header>`;
+}
+
+function section(s) {
+  const cls = ['sl', s.layout ? 'sl--' + s.layout : '', s.narrow ? 'sl--narrow' : ''].filter(Boolean).join(' ');
+  if (s.layout === 'split') {
+    return `
+  <section class="${cls}">
+    <div class="sl-split__l">
+      ${head(s.eyebrow, s.title)}
+      ${s.left.map(block).join('\n      ')}
+    </div>
+    <div class="sl-split__r">
+      ${s.right.map(block).join('\n      ')}
+    </div>
+  </section>`;
+  }
   return `
-  <section class="cs-sec${s.wide ? ' cs-sec--wide' : ''}${i % 2 ? ' cs-sec--alt' : ''}">
-    <header class="cs-sec__head" data-reveal>
-      <p class="cs-eyebrow"><span>${pad(i + 1)}</span>${esc(s.eyebrow)}</p>
-      ${heading('h2', s.title, 'cs-h2')}
-    </header>
-    <div class="cs-sec__body">
-      ${s.blocks.map(block).join('\n      ')}
+  <section class="${cls}">
+    ${head(s.eyebrow, s.title, s)}
+    ${s.blocks.map(block).join('\n    ')}
+  </section>`;
+}
+
+function flow(st, f) {
+  const phones = f.caps.map((cap, j) => {
+    const file = `${pad(f.slide)}-${j + 1}.jpg`;
+    if (!existsSync(new URL(`../assets/work/${st.slug}/${file}`, import.meta.url))) throw new Error('Missing ' + st.slug + '/' + file);
+    return `<figure class="sl-phone" data-reveal style="--i:${j}"><figcaption>${esc(cap)}</figcaption><img src="../assets/work/${st.slug}/${file}" alt="${esc(st.plain)}: ${esc(cap)} screen" width="520" height="1078" loading="lazy" decoding="async"></figure>`;
+  }).join('\n      ');
+  return `
+  <section class="sl sl--flow">
+    ${head('Final solutions - design flow', f.title)}
+    <div class="sl-phones" data-count="${f.caps.length}" tabindex="0" aria-label="${esc(plain(f.title))} screens">
+      ${phones}
     </div>
   </section>`;
 }
 
-function flow(st, f, i) {
-  const phones = f.caps.map((cap, j) => {
-    const src = `../assets/work/${st.slug}/${pad(f.slide)}-${j + 1}.jpg`;
-    if (!existsSync(new URL(`../assets/work/${st.slug}/${pad(f.slide)}-${j + 1}.jpg`, import.meta.url))) throw new Error('Missing ' + src);
-    return `<figure class="cs-phone" data-reveal style="--i:${j}"><img src="${src}" alt="${esc(st.plain)}: ${esc(cap)} screen" width="520" height="1078" loading="lazy" decoding="async"><figcaption><span>${pad(j + 1)}</span>${esc(cap)}</figcaption></figure>`;
-  }).join('\n        ');
-  return `
-    <article class="cs-flow">
-      <header class="cs-flow__head" data-reveal>
-        <span class="cs-flow__n">${pad(i + 1)}</span>
-        <h3 class="cs-flow__t">${md(f.title)}</h3>
-        ${f.note ? `<p class="cs-flow__note">${md(f.note)}</p>` : ''}
-      </header>
-      <div class="cs-phones" tabindex="0" aria-label="${esc(plain(f.title))} screens">
-        ${phones}
-      </div>
-    </article>`;
+function metrics(list, cls) {
+  return `<div class="${cls}">${list.map(([k, t], i) => `<div data-reveal style="--i:${i}"><p class="sl-fig">${fig(k)}</p><p>${esc(t)}</p></div>`).join('')}</div>`;
 }
 
 function page(st, idx) {
   const next = studies[(idx + 1) % studies.length];
-  const o = st.outcome;
-  const nSec = st.sections.length;
-  const takeaway = o.takeaway ? `
-    <div class="cs-takeaway" data-reveal>
-      ${heading('h3', o.takeaway.title, 'cs-h2 cs-h2--sm')}
-      ${o.takeaway.p ? `<p class="cs-p">${md(o.takeaway.p)}</p>` : ''}
-      ${o.takeaway.quotes.map((q, i) => `<figure class="cs-quote${i ? '' : ' cs-quote--mute'}"><blockquote>${md(q)}</blockquote></figure>`).join('\n      ')}
-    </div>` : '';
+  const o = st.outcome; const tk = o.takeaway;
+  const takeaway = tk ? `
+  <section class="sl sl--takeaway">
+    ${head(tk.eyebrow, tk.title, { big: true })}
+    ${tk.p ? `<p class="sl-p" data-reveal>${md(tk.p)}</p>` : ''}
+    ${tk.quotes.map(([l, q], i) => `<div data-reveal>${l ? `<p class="sl-label is-red">${esc(l)}</p>` : ''}<figure class="sl-callout is-plain${tk.quotes.length > 1 && i === 0 ? ' is-grey' : ''}"><blockquote>${md(q)}</blockquote></figure></div>`).join('\n    ')}
+    ${tk.after ? `<p class="sl-p" data-reveal>${md(tk.after)}</p>` : ''}
+  </section>` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -120,42 +145,29 @@ function page(st, idx) {
     <a class="cs-nav__cta" href="mailto:sulaimansulai01@gmail.com">LET\u2019S TALK <span aria-hidden="true">\u2197</span></a>
   </nav>
 
-  <header class="cs-hero">
-    <p class="cs-hero__ghost" aria-hidden="true">${plain(st.title)}</p>
-    <div class="cs-hero__text">
-      <p class="cs-hero__eyebrow"><span>${st.num}</span><i></i>CASE STUDY \u00b7 AIRLEARN</p>
-      <h1 class="cs-hero__title">${words(st.title).map((w, i, a) => `<span class="cs-hero__word" style="--i:${i}">${md(w)}${i === a.length - 1 ? STAR : ''}</span>`).join(' ')}</h1>
-      <p class="cs-hero__sub">${esc(st.sub)}</p>
+  <header class="sl sl--hero">
+    <p class="sl-hero__ghost" aria-hidden="true">${plain(st.title)}</p>
+    <div class="sl-hero__text">
+      <p class="sl-hero__eyebrow"><span>${st.num}</span><i></i>CASE STUDY</p>
+      <h1 class="sl-hero__title">${words(st.title).map((w, i, a) => `<span class="sl-hero__word" style="--i:${i}">${md(w)}${i === a.length - 1 ? STAR : ''}</span>`).join(' ')}</h1>
+      <p class="sl-hero__sub">${esc(st.sub)}</p>
+      ${metrics(st.metrics, 'sl-metrics is-hero')}
     </div>
-    <div class="cs-hero__phone">
+    <div class="sl-hero__phone">
       <img src="../assets/work/${st.slug}/hero.jpg" alt="${esc(st.plain)} app screen" width="760" height="1583" fetchpriority="high" decoding="async">
     </div>
-    <dl class="cs-hero__metrics">
-      ${st.metrics.map(([k, t], i) => `<div style="--i:${i}"><dt>${esc(k)}</dt><dd>${esc(t)}</dd></div>`).join('\n      ')}
-    </dl>
   </header>
 
   <main>
 ${st.sections.map(section).join('\n')}
+${st.flows.map((f) => flow(st, f)).join('\n')}
 
-  <section class="cs-sec cs-sec--wide cs-sec--flows${nSec % 2 ? ' cs-sec--alt' : ''}" id="flows">
-    <header class="cs-sec__head" data-reveal>
-      <p class="cs-eyebrow"><span>${pad(nSec + 1)}</span>Final solution</p>
-      ${heading('h2', 'Design *flows*', 'cs-h2')}
-    </header>
-    ${st.flows.map((f, i) => flow(st, f, i)).join('\n')}
+  <section class="sl sl--outcome">
+    ${head('Business outcomes', 'Key *impacts* & metrics', { big: true })}
+    <p class="sl-p" data-reveal>${md(o.lead)}</p>
+    ${metrics(o.metrics, 'sl-metrics')}
   </section>
-
-  <section class="cs-sec cs-sec--wide cs-sec--outcome${(nSec + 1) % 2 ? ' cs-sec--alt' : ''}">
-    <header class="cs-sec__head" data-reveal>
-      <p class="cs-eyebrow"><span>${pad(nSec + 2)}</span>Business outcomes</p>
-      ${heading('h2', 'Key *impacts* & metrics', 'cs-h2')}
-      <p class="cs-p">${md(o.lead)}</p>
-    </header>
-    <div class="cs-metrics">
-      ${o.metrics.map(([k, t], i) => `<div class="cs-metric" data-reveal style="--i:${i}"><p class="cs-metric__k">${esc(k)}</p><p class="cs-metric__t">${esc(t)}</p></div>`).join('\n      ')}
-    </div>${takeaway}
-  </section>
+${takeaway}
   </main>
 
   <a class="cs-next" href="${next.slug}.html">
@@ -177,6 +189,7 @@ ${st.sections.map(section).join('\n')}
 }
 
 studies.forEach((st, i) => {
-  writeFileSync(new URL(`../work/${st.slug}.html`, import.meta.url), page(st, i));
+  let k = 1; // number the sections so each can be linked to (#s1, #s2, ...)
+  writeFileSync(new URL(`../work/${st.slug}.html`, import.meta.url), page(st, i).replace(/<section class="sl/g, () => `<section id="s${k++}" class="sl`));
   console.log('built work/' + st.slug + '.html');
 });
