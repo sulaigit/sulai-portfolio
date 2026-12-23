@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHESS LEARNING &mdash; Case study &middot; Sulai</title>
+<meta name="description" content="CHESS LEARNING &mdash; UI/UX case study by Sulai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="case.css">
+</head>
+<body>
+  <nav class="cs-nav">
+    <a class="cs-nav__logo" href="../index.html" aria-label="Home"><img src="../assets/logo.svg" alt="Sulai logo"></a>
+    <a class="cs-nav__back" href="../index.html#work"><span aria-hidden="true">&larr;</span> ALL WORK</a>
+    <a class="cs-nav__cta" href="mailto:sulaimansulai01@gmail.com">LET&rsquo;S TALK &nearr;</a>
+  </nav>
+
+  <header class="cs-head">
+    <p class="cs-head__meta">AIRLEARN &bull; UI/UX CASE STUDY</p>
+    <h1 class="cs-head__title"><span class="red">CHESS </span>LEARNING</h1>
+  </header>
+
+  <main class="cs-slides">
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/01.jpg" alt="CHESS LEARNING case study, slide 1" width="1440" height="1080" loading="eager" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/02.jpg" alt="CHESS LEARNING case study, slide 2" width="1440" height="1080" loading="eager" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/03.jpg" alt="CHESS LEARNING case study, slide 3" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/04.jpg" alt="CHESS LEARNING case study, slide 4" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/05.jpg" alt="CHESS LEARNING case study, slide 5" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/06.jpg" alt="CHESS LEARNING case study, slide 6" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/07.jpg" alt="CHESS LEARNING case study, slide 7" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/08.jpg" alt="CHESS LEARNING case study, slide 8" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/09.jpg" alt="CHESS LEARNING case study, slide 9" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/10.jpg" alt="CHESS LEARNING case study, slide 10" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/11.jpg" alt="CHESS LEARNING case study, slide 11" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/12.jpg" alt="CHESS LEARNING case study, slide 12" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/13.jpg" alt="CHESS LEARNING case study, slide 13" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/14.jpg" alt="CHESS LEARNING case study, slide 14" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/15.jpg" alt="CHESS LEARNING case study, slide 15" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/16.jpg" alt="CHESS LEARNING case study, slide 16" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/17.jpg" alt="CHESS LEARNING case study, slide 17" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/18.jpg" alt="CHESS LEARNING case study, slide 18" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="cs-slide"><img src="../assets/work/chess-learning/19.jpg" alt="CHESS LEARNING case study, slide 19" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+  </main>
+
+  <a class="cs-next" href="platinum-heart.html">
+    <p class="cs-next__label">NEXT PROJECT</p>
+    <p class="cs-next__title"><span>PLATINUM <span class="red">HEART</span></span><span class="cs-next__arrow" aria-hidden="true">&nearr;</span></p>
+  </a>
+
+  <footer class="cs-foot">
+    <a href="https://www.linkedin.com/in/mdsulai/" target="_blank" rel="noopener">LINKEDIN &nearr;</a>
+    <a href="https://dribbble.com/mdsulai" target="_blank" rel="noopener">DRIBBBLE &nearr;</a>
+    <a href="https://www.behance.net/sulaimansu5f9d" target="_blank" rel="noopener">BEHANCE &nearr;</a>
+    <a href="https://drive.google.com/file/d/1IwrvoKUhDebpsXB_zd5gsQEDugfsu11B/view?usp=sharing" target="_blank" rel="noopener">RESUME &nearr;</a>
+  </footer>
+
+<script>
+  // Fade each slide in as it arrives; images fade in once loaded.
+  (function () {
+    var slides = document.querySelectorAll('.cs-slide');
+    document.querySelectorAll('.cs-slide img').forEach(function (img) {
+      function done() { img.classList.add('is-loaded'); }
+      if (img.complete && img.naturalWidth) done(); else img.addEventListener('load', done);
+    });
+    if (!('IntersectionObserver' in window)) { slides.forEach(function (s) { s.classList.add('is-in'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    slides.forEach(function (s) { io.observe(s); });
+  })();
+</script>
+</body>
+</html>
